@@ -6,13 +6,14 @@
 
 Code, data and LaTeX source for my thesis:
 
-> **Posición Solar, Descomposición Estadística y Cuantificación de Incertidumbre mediante
-> Temporal Fusion Transformer para el Forecasting del Costo Marginal en el SEN**
-> *(Solar position, statistical decomposition and uncertainty quantification with a Temporal
-> Fusion Transformer for forecasting the marginal cost in Chile's National Electric System)*
+> **Estimación del Costo Marginal en el SEN mediante Temporal Fusion Transformer: Comparación de
+> Estrategias de Variables Exógenas, Arquitecturas y Cuantificación de Incertidumbre**
+> *(Estimating the marginal cost in Chile's National Electric System with a Temporal Fusion
+> Transformer: a comparison of exogenous feature strategies, architectures and uncertainty
+> quantification)*
 >
-> Edward Benjamín Mitchell García. Thesis for the degrees of Ingeniero Civil en Matemáticas and
-> Magíster en Matemáticas Aplicadas, Departamento de Ingeniería Matemática, Universidad de Chile.
+> Edward Benjamín Mitchell García. Thesis for the degrees of Ingeniero Civil Matemático and
+> Magíster en Ciencias de la Ingeniería, mención Matemáticas Aplicadas, Departamento de Ingeniería Matemática, Universidad de Chile.
 > Advisor: Alejandro Jofré Cáceres. **Under final review.**
 
 <p align="center">
@@ -45,7 +46,7 @@ April 2026, about 55,000 hours per busbar, using data from the
     position** features (solar elevation, its cosine, daylight saving time) computed from each
     busbar's geolocation.
 * **Two normalization layers** inside the Transformer: LayerNorm (LN) and Dynamic Tanh (DyT).
-* **LW-ACP (Locally-Weighted Adaptive Conformal Prediction)**, proposed here: prediction intervals
+* **LW-ACP (Locally-Weighted Adaptive Conformal Prediction)**: prediction intervals
   that combine hour-of-day weighting of the uncertainty with online adaptation of the coverage
   level.
 * Model comparisons use the **Diebold–Mariano test** with Newey–West variance.
@@ -55,7 +56,8 @@ April 2026, about 55,000 hours per busbar, using data from the
 All numbers are test-set results taken from the thesis.
 
 **The simpler strategy wins one hour ahead.** At that horizon S+C beats P+C in **14 of 16**
-busbar-architecture combinations, 13 of them statistically significant, so the solar position
+busbar-architecture combinations, 9 of them statistically significant after the Holm correction and
+none in favor of P+C (in Puerto Montt the difference is within seed-to-seed variability), so the solar position
 signal is at least as informative as Prophet's statistical decomposition. The advantage does not
 carry over to 24 hours: there P+C wins at three busbars, S+C at two, three show no significant
 difference, and P+C's average error is about 4% lower. At that horizon S+C's appeal is coming close
@@ -84,6 +86,11 @@ picture is mixed:
 
 <sub>MAE in USD/MWh over the full test set. At 24 hours the point forecast does not beat
 daily persistence at most busbars, while the prediction intervals stay calibrated.</sub>
+
+**Against a linear model.** An hourly linear model with the same information and the same loss
+(absolute error) also benefits from solar position and from the robust interval scale, so those gains
+are not exclusive to the TFT. The TFT has 3% lower MAE one hour ahead, but 20% higher MAE at 24 hours
+([`Scripts/modelo_lineal_comparacion.py`](Scripts/modelo_lineal_comparacion.py)).
 
 **Better-calibrated uncertainty.** Intervals are reported at 90% nominal coverage, the level
 used by the Conformal Prediction literature for electricity markets. At that level LW-ACP has the
@@ -114,10 +121,10 @@ halves the spread of coverage across hours ([`Scripts/piloto_lw_escala_robusta.p
        alt="Empirical coverage and mean interval width by hour of day at 90% nominal coverage for Split CP, ACP and LW-ACP, averaged over the eight busbars">
 </p>
 
-**Where the model fails.** Most of the largest errors are a **phase shift of about one hour** in
-the daily solar transition (the model predicts the price jump one hour early or late), a pattern
-that appears at all eight busbars. Puerto Montt, driven by hydro generation, remains unresolved:
-none of the hydrological features tried improved on the general strategy. LayerNorm and Dynamic
+**Where the model fails.** Outside the February 2025 blackout, most of the largest errors are **phase
+shifts**: marginal cost transitions that the model predicts late, usually by one to two hours, a pattern
+that appears at all eight busbars. Puerto Montt, driven by hydro generation, remains unresolved: there
+the model behaves almost like one-step persistence, and none of the hydrological features tried improved on the general strategy. LayerNorm and Dynamic
 Tanh are practically equivalent: LayerNorm's small one-hour edge does not hold at 24 hours.
 
 <p align="center">

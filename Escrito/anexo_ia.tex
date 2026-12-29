@@ -1,0 +1,43 @@
+\chapter{Uso de inteligencia artificial}
+\label{anexo:ia}
+
+Este anexo complementa la declaración de uso de inteligencia artificial de las páginas preliminares (Categoría C). La herramienta utilizada fue Claude (Anthropic), a través de Claude Code, un asistente que lee y modifica los archivos del proyecto y ejecuta código en el computador de quien suscribe.
+
+\section{Registro y descripción de prompts}
+
+El trabajo con la herramienta fue una conversación continua, por lo que se presenta una descripción representativa de las instrucciones y no su registro completo. La Tabla \ref{tab:prompts_ia} las agrupa por tipo de tarea; los ejemplos entre comillas se transcriben o resumen, con correcciones ortográficas menores.
+
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.35\textwidth}}
+\caption{Prompts representativos por tipo de tarea.}
+\label{tab:prompts_ia}\\
+\toprule
+Tarea & Prompt representativo & Uso en la tesis \\
+\midrule
+\endfirsthead
+\toprule
+Tarea & Prompt representativo & Uso en la tesis \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Revisión de código & «Revisa la implementación del código de Conformal Prediction para el horizonte de 24 horas»; «Optimiza el código» & Revisión, depuración y optimización del código \\
+\addlinespace
+Generación de código & «Prepara el script para entrenar P+C a 24 horas en el cluster» & Archivos de envío al cluster, scripts de análisis complementarios y generación de figuras y tablas \\
+\addlinespace
+Métodos estadísticos & «El test estadístico de Wilcoxon, ¿cómo funciona y para qué sirve?» & Discusión de alternativas metodológicas antes de elegir los tests de comparación \\
+\addlinespace
+Literatura & «Recuerdo que León et al. usa un horizonte de 1 hora, ¿es correcto?»; «Busca papers o fuentes para investigar este tema» & Búsqueda de literatura y verificación de lo que reportan las fuentes citadas \\
+\addlinespace
+Revisión del escrito & «Revisa la tesis completa buscando contradicciones con los cambios recientes»; «Revisa la ortografía» & Coherencia de cifras y afirmaciones entre secciones, redacción y ortografía \\
+\addlinespace
+Redacción y correcciones & «Optimiza la redacción»; «Revisa el escrito y fíjate si estamos siendo redundantes en nuestra redacción y narrativa» & Propuesta de texto y de correcciones tras las revisiones del profesor guía \\*
+\end{longtable}}
+
+\section{Metodología de integración y validación crítica}
+
+\textbf{Flujo de trabajo.} Quien suscribe planteaba la pregunta o el análisis a realizar y discutía con la herramienta las opciones metodológicas posibles, con sus ventajas y desventajas. Una vez elegida una, la herramienta proponía una implementación o un texto, y quien suscribe lo revisaba, lo corregía, interpretaba los resultados y decidía los pasos siguientes. Por ejemplo, la corrección por comparaciones múltiples de Holm-Bonferroni se incorporó a partir de una consulta de quien suscribe sobre la existencia de este tipo de correcciones, y se aplicó después de revisar y estudiar la bibliografía sugerida por la herramienta y de definir a qué familias de pruebas correspondía. Las preguntas de investigación, el diseño experimental y las decisiones sobre qué experimentos realizar, cuáles descartar y cómo interpretar sus resultados fueron tomadas por quien suscribe.
+
+\textbf{Código y resultados numéricos.} El pipeline de modelamiento fue implementado por quien suscribe, y la herramienta se usó para revisarlo, depurarlo y optimizarlo, y para escribir los scripts complementarios. Ninguna cifra proviene de una respuesta directa de la herramienta: todas resultan de código ejecutado sobre los datos de este trabajo, disponible públicamente en el repositorio indicado en el Capítulo 3, por lo que pueden reproducirse con independencia de ella. Los criterios de control fueron la consistencia de las cifras entre tablas, figuras y texto, la comparación con líneas base simples y la ausencia de información futura en las predicciones. Este último criterio llevó, por ejemplo, a corregir la adaptación \textit{online} de los intervalos a 24 horas, cuya primera implementación actualizaba el nivel de cobertura con resultados que aún no se habrían observado al emitir el pronóstico.
+
+\textbf{Textos y citas.} La herramienta propuso redacción nueva y modificaciones a la existente. Los textos propuestos y las citas fueron leídos por quien suscribe antes de su incorporación definitiva en la tesis, y se aceptaron, modificaron o descartaron según su criterio. Las afirmaciones sobre los resultados se contrastaron con las tablas y figuras que las respaldan.

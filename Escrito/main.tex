@@ -8,8 +8,8 @@
 
 % incluir ambos comandos para una doble titulación
 %  o quitar el comando que no aplica
-\memoria{Ingeniero Civil en Matemáticas}
-\tesis{Magíster en Matemáticas Aplicadas}
+\memoria{Ingeniero Civil Matemático}
+\tesis{Magíster en Ciencias de la Ingeniería, mención~Matemáticas~Aplicadas}
 %\tesis{Doctor en ???} % incluir solo este comando para doctorados
 
 % puede haber varios profesores guía seperados por coma;
@@ -38,6 +38,11 @@
 \newtheorem{teorema}{Teorema}[section]
 \usepackage{booktabs}
 \usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+
+% La Escuela pide un "Anexo" para el uso de IA (la plantilla dice "Apéndice")
+\addto\captionsspanish{\renewcommand{\appendixname}{Anexo}}
 
 % Evita líneas huérfanas (viudas) y huérfanas de párrafo al inicio/final de página
 \widowpenalty=10000
@@ -49,9 +54,10 @@
 \maketitle
 
 \begin{resumen}
+\vspace*{-2.5\baselineskip}
 El Sistema Eléctrico Nacional (SEN) de Chile ha experimentado una transición acelerada hacia la generación solar, que introduce una volatilidad estructural creciente en el costo marginal horario y motiva la necesidad de modelos de pronóstico más robustos que los métodos estadísticos clásicos. Este trabajo propone un modelo híbrido basado en un \textit{Temporal Fusion Transformer} (TFT) para predecir el costo marginal con una hora de anticipación en las ocho barras más representativas del SEN, y compara dos estrategias de variables exógenas: Prophet+Clima (P+C), que combina la descomposición estadística de Prophet con un TFT mediante \textit{Stacking Optimization}, y Sol+Clima (S+C), que reemplaza esa descomposición por variables de posición solar calculadas de forma determinista mediante geolocalización. Se evalúan además dos mecanismos de normalización del Transformer (LayerNorm y \textit{Dynamic Tanh}) y se evalúa LW-ACP (\textit{Locally-Weighted Adaptive Conformal Prediction}), que combina dos mecanismos conocidos de cuantificación de incertidumbre: la ponderación horaria de la incertidumbre y la adaptación \textit{online} del nivel de cobertura.
 
-Los resultados muestran que S+C, pese a ser la estrategia más simple, supera a P+C en 14 de 16 combinaciones de barra y arquitectura evaluadas (9 de ellas significativas tras corrección de Holm según un test de Diebold-Mariano con varianza Newey-West, y ninguna a favor de P+C), y que la ventaja de LayerNorm sobre \textit{Dynamic Tanh} a una hora es mínima y, al considerar la variabilidad entre semillas, no permite concluir que una arquitectura sea mejor que la otra. Al 90\% de cobertura nominal, LW-ACP obtiene el mejor \textit{interval score} de Winkler y la menor pérdida pinball del límite superior, es decir, las menores fallas al alza, de los cinco métodos de \textit{Conformal Prediction} evaluados, con cobertura empírica dentro de medio punto porcentual del nivel nominal en las ocho barras, aunque su ventaja sobre la adaptación \textit{online} sola es pequeña y se concentra en Puerto Montt. Evaluado a 24 horas, la heterocedasticidad horaria del error y la ventaja de la adaptación \textit{online} de LW-ACP sobre Split CP se mantienen en todo el horizonte, mientras que S+C deja de superar a P+C, que resulta algo más preciso en promedio (4.5\%), y la predicción puntual no supera a la persistencia diaria, lo que delimita el alcance de los resultados al pronóstico de corto plazo. Un análisis cuantitativo de los errores más extremos revela que, fuera de un evento aislado (el apagón de febrero de 2025), la mayoría corresponde a un desfase de fase de una a dos horas en las transiciones del costo marginal, un patrón presente en las ocho barras y no un artefacto de una barra particular. En conjunto, estos resultados sugieren que la señal física de posición solar es al menos tan informativa como la descomposición estadística de Prophet para este problema, y que la heterocedasticidad horaria del costo marginal chileno es explotable mediante métodos de \textit{Conformal Prediction} adaptativos.
+Los resultados muestran que S+C, pese a ser la estrategia más simple, supera a P+C en 14 de 16 combinaciones de barra y arquitectura (9 significativas según un test de Diebold-Mariano con corrección de Holm, ninguna a favor de P+C), aunque en Puerto Montt la ventaja no supera la variabilidad entre semillas, como tampoco lo hace la diferencia entre LayerNorm y \textit{Dynamic Tanh}. A una hora, S+C reduce el MAE entre un 21\% y un 36\% respecto a la persistencia en siete barras, pero solo un 4\% en Puerto Montt, donde se comporta casi como ella; frente al costo marginal programado del Coordinador Eléctrico Nacional lo reduce entre un 52\% y un 61\%, si bien este se fija con mayor anticipación. Al 90\% de cobertura nominal, LW-ACP obtiene el mejor \textit{interval score} de Winkler (71.87) de los cinco métodos de \textit{Conformal Prediction} evaluados, pero su ventaja sobre la adaptación \textit{online} sola es pequeña y subcubre en las horas de transición solar (0.799). Una variante con escala horaria robusta, motivada por un diagnóstico sobre el conjunto de prueba y con parámetros elegidos en validación, reduce el Winkler a 69.15, supera a la adaptación \textit{online} sola en las ocho barras y eleva esa cobertura a 0.856. A 24 horas, la adaptación \textit{online} mantiene su ventaja, pero P+C resulta algo más preciso que S+C (4.5\%) y la predicción puntual no supera a la persistencia diaria. Fuera del apagón de febrero de 2025, la mayoría de los errores extremos corresponde a transiciones del costo marginal predichas con retraso. Un modelo lineal con la misma información y ajustado con la misma pérdida muestra que el aporte de la posición solar a una hora y el de la escala horaria robusta no son exclusivos del TFT; en precisión puntual, el TFT lo supera levemente a una hora (3\% menos MAE), pero es menos preciso a 24 horas (20\% más). En conjunto, la posición solar es al menos tan informativa como la descomposición de Prophet a una hora, y la heterocedasticidad horaria del costo marginal chileno es explotable mediante \textit{Conformal Prediction} adaptativa, sobre todo con una escala robusta a las colas pesadas del error.
 \end{resumen}
 
 % El entorno "abstract" de umemoria.cls titula el capítulo "Abstract" solo si el
@@ -60,29 +66,40 @@ Los resultados muestran que S+C, pese a ser la estrategia más simple, supera a 
 % profesor guía), se fuerza el título aquí en vez de usar \if@en.
 \clearpage
 \chapter*{Abstract}
+\vspace*{-2.5\baselineskip}
 Chile's National Electric System (SEN) has undergone a rapid transition toward solar generation, introducing growing structural volatility in the hourly marginal cost and motivating the need for forecasting models more robust than classical statistical methods. This work proposes a hybrid model based on a Temporal Fusion Transformer (TFT) to forecast the marginal cost one hour ahead across the eight most representative busbars of the SEN, and compares two exogenous feature strategies: Prophet+Weather (P+C), which combines Prophet's statistical decomposition with a TFT via Stacking Optimization, and Sun+Weather (S+C), which replaces that decomposition with solar position variables computed deterministically via geolocation. Two Transformer normalization mechanisms (LayerNorm and Dynamic Tanh) are also compared, and LW-ACP (Locally-Weighted Adaptive Conformal Prediction) is evaluated, which combines two known uncertainty quantification mechanisms: hour-of-day weighting of uncertainty and online adaptation of the coverage level.
 
-Results show that S+C, despite being the simpler strategy, outperforms P+C in 14 of 16 evaluated busbar-architecture combinations (9 of them significant after Holm correction under a Diebold-Mariano test with Newey-West variance, and none favoring P+C), and that LayerNorm's one-hour edge over Dynamic Tanh is minimal and, once seed-to-seed variability is accounted for, does not show that either architecture is better. At 90\% nominal coverage, LW-ACP attains the best Winkler interval score and the lowest upper-bound pinball loss, that is, the smallest upward misses, among the five Conformal Prediction methods evaluated, with empirical coverage within half a percentage point of the nominal level across all eight busbars, although its edge over online adaptation alone is small and concentrated in Puerto Montt. Evaluated 24 hours ahead, the hourly heteroscedasticity of the error and the advantage of LW-ACP's online adaptation over Split CP hold across the whole horizon, whereas S+C no longer outperforms P+C, which is slightly more accurate on average (4.5\%), and the point forecast does not beat daily persistence, which bounds the scope of the results to short-term forecasting. A quantitative analysis of the largest errors reveals that, apart from an isolated event (the February 2025 blackout), most correspond to a one to two hour phase shift in the price transitions, a pattern present across all eight busbars rather than an artifact of any single one. Together, these results suggest that the physical solar-position signal is at least as informative as Prophet's statistical decomposition for this problem, and that the hourly heteroscedasticity of the Chilean marginal cost is exploitable through adaptive Conformal Prediction methods.
+Results show that S+C, despite being the simpler strategy, outperforms P+C in 14 of 16 busbar-architecture combinations (9 significant under a Diebold-Mariano test with Holm correction, none favoring P+C), although in Puerto Montt the advantage does not exceed seed-to-seed variability, and neither does the difference between LayerNorm and Dynamic Tanh. One hour ahead, S+C reduces the MAE by 21\% to 36\% relative to persistence at seven busbars, but by only 4\% at Puerto Montt, where it behaves almost like persistence; relative to the scheduled marginal cost published by the system operator, the reduction is 52\% to 61\%, although the latter is set further in advance. At 90\% nominal coverage, LW-ACP attains the best Winkler interval score (71.87) among the five Conformal Prediction methods evaluated, but its edge over online adaptation alone is small and it undercovers during solar transition hours (0.799). A variant with a robust hourly scale, motivated by a diagnostic on the test set and with parameters chosen on validation, lowers the Winkler score to 69.15, outperforms online adaptation alone at all eight busbars and raises that coverage to 0.856. At 24 hours, online adaptation keeps its advantage, but P+C is slightly more accurate than S+C (4.5\%) and the point forecast does not beat daily persistence. Apart from the February 2025 blackout, most of the largest errors correspond to marginal cost transitions that are predicted late. A linear model with the same information and fitted with the same loss shows that the contributions of solar position at one hour and of the robust hourly scale are not exclusive to the TFT; in point accuracy, the TFT slightly outperforms it one hour ahead (3\% lower MAE) but is less accurate at 24 hours (20\% higher). Overall, solar position is at least as informative as Prophet's decomposition one hour ahead, and the hourly heteroscedasticity of the Chilean marginal cost is exploitable through adaptive Conformal Prediction, especially with a scale that is robust to the heavy tails of the error.
 \vfill\null
 
-\begin{dedicatoria}
-Una dedicatoria corta.
-\end{dedicatoria}
+% Dedicatoria pendiente: descomentar y escribir el texto
+%\begin{dedicatoria}
+%
+%\end{dedicatoria}
 
 \begin{thanks}
-Mis padres, Mady y Edward, mis hermanos, Agu y Rena, mi cachorra Adharita, mi gran amor, Fran, mi kit y mis u panas
+En primer lugar, quiero agradecer a mi profesor guía, Alejandro Jofré, por la confianza con que acompañó este trabajo. Me dio autonomía para explorar mis propias ideas, sin que me faltaran nunca su apoyo ni su orientación. Sus revisiones y comentarios me llevaron a cuestionar mis resultados, buscar nuevas herramientas y construir un trabajo mucho más sólido que el que habría logrado por mi cuenta.
+
+Agradezco al NLHPC: tener acceso al cluster me permitió hacer una exploración mucho más amplia y ahorrar semanas de cómputo.
+
+Agradezco también a los profesores Pedro Pérez, Raúl Gouet y Rodrigo Palma, integrantes de la comisión, por su tiempo, su paciencia y su disposición para revisar este trabajo.
+
+A mi familia, por ser mi punto de partida, por motivarme desde pequeño, por creer siempre en mí y por ser el lugar al que siempre puedo volver a respirar. A mis padres, Madeleine y Edward, y a mis hermanos, Agu y Rena, este logro también es de ustedes.
+
+A Francisca Bustos, por compartir conmigo el día a día, desde tardes de estudio por Discord hasta noches eternas de tesis; gracias por acompañarme durante este largo camino.
+
+A Millaray Díaz, mi partner de estudio y gran amiga, que me acompañó tanto dentro como fuera de la universidad. A Javiera Carrasco, por el apoyo, la compañía y la motivación, sobre todo el último año como compañera de oficina. A mis eternos amigos, ``El Kit'', que más de una vez me despejaron la cabeza y me subieron el ánimo.
+
+A mi cachorra Adhara, que sin entender nada me acompañó igual hasta altas horas de la noche.
+
+Y, por último, me agradezco a mí. Hubo momentos imposibles, pensé en rendirme, pensé que ``no era para mí''. Hoy puedo decir que no podría haber estudiado nada que me hiciera más feliz. Qué bueno que no me cambié.
 \end{thanks}
 
 \chapter*{Declaración de uso de inteligencia artificial}
-\enlargethispage{3\baselineskip}
 
-En la elaboración de esta tesis se utilizó la herramienta de inteligencia artificial generativa Claude (Anthropic), a través de Claude Code. No se utilizaron otras herramientas de inteligencia artificial.
+\textbf{Categoría C: uso en componentes fundamentales.}
 
-\textbf{Usos.} La herramienta se utilizó principalmente para agilizar tareas de corrección, optimización e implementación cuyo diseño, métodos y criterios de evaluación fueron definidos por quien suscribe. La dinámica de trabajo fue una conversación continua: quien suscribe planteaba la pregunta o el análisis a realizar, ambos discutían las opciones metodológicas posibles, con pros y contras, y una vez elegida una, la herramienta proponía una implementación y quien suscribe revisaba, corregía e interpretaba los resultados, contrastándolos con la lectura de la herramienta, y decidía los pasos siguientes. Por ejemplo, la corrección por comparaciones múltiples de Holm-Bonferroni se incorporó a partir de una consulta de quien suscribe sobre la existencia de este tipo de correcciones, y se aplicó después de definir a qué familias de pruebas correspondía. En concreto, la herramienta se empleó en cuatro tareas: (i) programación: el pipeline de modelamiento fue implementado por quien suscribe, y la herramienta se usó para revisarlo, depurarlo y optimizarlo, y para escribir scripts de análisis complementarios y los archivos de envío al cluster de cómputo; (ii) generación de figuras y tablas, siempre sobre los datos y modelos de este trabajo; (iii) revisión de la redacción, ortografía y coherencia, en borradores de secciones del escrito y de consistencia de cifras entre secciones; y (iv) bibliografía, en la búsqueda de literatura y la verificación de lo que reportan las fuentes citadas.
-
-\textbf{Prompts representativos.} «Revisa la implementación del código de Conformal Prediction para el horizonte de 24 horas»; «¿Qué horizonte de pronóstico usan León et al.? Revisa el paper»; «Revisa la tesis completa buscando contradicciones con los cambios recientes»; «Prepara el script para entrenar P+C a 24 horas en el cluster»; «El test estadistico de Wilcoxon cómo funciona y para qué sirve».
-
-\textbf{Metodología.} Las preguntas de investigación, el diseño experimental y las decisiones sobre qué experimentos realizar, cuáles descartar y cómo interpretar sus resultados fueron tomadas por quien suscribe. Todos los resultados numéricos provienen de código ejecutado sobre los datos de este trabajo, disponible públicamente en el repositorio indicado en el Capítulo 3, por lo que pueden reproducirse con independencia de la herramienta utilizada. Todos los textos propuestos por la herramienta y todas las citas fueron leídos por quien suscribe antes de incorporarse, siendo aceptados, modificados o descartados según su criterio. Quien suscribe asume plena responsabilidad sobre el contenido de esta tesis.
+En la elaboración de esta tesis se utilizaron herramientas de inteligencia artificial generativa. Estas fueron empleadas en partes sustantivas del trabajo correspondientes a la generación y revisión de código, el análisis de datos y la elaboración de figuras y tablas del Capítulo 4, la búsqueda y revisión de literatura, y la redacción y edición de pasajes de todos los capítulos. La herramienta utilizada fue Claude (Anthropic), principalmente en sus modelos Sonnet 4.6, Sonnet 5, Opus 5.5 y Opus 5.6, a través de Claude Code; no se utilizaron otras herramientas de inteligencia artificial. Debido al alcance de su aplicación, los prompts representativos utilizados y la metodología de integración se describen detalladamente en el Anexo \ref{anexo:ia} de este documento. Todo el contenido fue revisado y validado por el autor, quien asume plena responsabilidad sobre el trabajo presentado.
 
 \tableofcontents
 %\listoftables % opcional
@@ -102,5 +119,9 @@ En la elaboración de esta tesis se utilizó la herramienta de inteligencia arti
 \nocite{*}
 \bibliographystyle{plain}
 \bibliography{bibliografia}
+
+\begin{appendices}
+\input{anexo_ia}
+\end{appendices}
 
 \end{document}

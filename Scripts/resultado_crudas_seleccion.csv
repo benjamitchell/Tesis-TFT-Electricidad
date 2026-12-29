@@ -1,0 +1,33 @@
+Version,Arq,Barra,Estrategia,w_pt,w_pr,w_prt
+recortadas,LN,ATACAMA,(Prophet + residuos) + TFT precios,0.0,0.8,0.45
+recortadas,LN,CARDONES,(Prophet + residuos) + TFT precios,0.0,0.775,0.45
+recortadas,LN,CHARRUA,(Prophet + residuos) + TFT precios,0.0,0.7250000000000001,0.5750000000000001
+recortadas,LN,CRUCERO,(Prophet + residuos) + TFT precios,0.0,0.775,0.42500000000000004
+recortadas,LN,P.AZUCAR,(Prophet + residuos) + TFT precios,0.0,0.775,0.4
+recortadas,LN,P.MONTT,(Prophet + residuos) + TFT precios,0.0,0.55,0.17500000000000002
+recortadas,LN,QUILLOTA,(Prophet + residuos) + TFT precios,0.0,0.775,0.2
+recortadas,LN,TARAPACA,(Prophet + residuos) + TFT precios,0.0,0.775,0.30000000000000004
+recortadas,DyT,ATACAMA,(Prophet + residuos) + TFT precios,0.0,0.8,0.05
+recortadas,DyT,CARDONES,(Prophet + residuos) + TFT precios,0.0,0.775,0.375
+recortadas,DyT,CHARRUA,(Prophet + residuos) + TFT precios,0.025,0.7250000000000001,0.35000000000000003
+recortadas,DyT,CRUCERO,(Prophet + residuos) + TFT precios,0.0,0.775,0.275
+recortadas,DyT,P.AZUCAR,(Prophet + residuos) + TFT precios,0.0,0.775,0.525
+recortadas,DyT,P.MONTT,(Prophet + residuos) + TFT precios,0.0,0.525,0.4
+recortadas,DyT,QUILLOTA,(Prophet + residuos) + TFT precios,0.0,0.775,0.375
+recortadas,DyT,TARAPACA,TFT precios solo,0.0,0.775,0.125
+crudas,LN,ATACAMA,TFT precios solo,0.0,0.8,0.4
+crudas,LN,CARDONES,(Prophet + residuos) + TFT precios,0.0,0.775,0.42500000000000004
+crudas,LN,CHARRUA,(Prophet + residuos) + TFT precios,0.0,0.7250000000000001,0.5750000000000001
+crudas,LN,CRUCERO,(Prophet + residuos) + TFT precios,0.0,0.775,0.42500000000000004
+crudas,LN,P.AZUCAR,(Prophet + residuos) + TFT precios,0.0,0.775,0.42500000000000004
+crudas,LN,P.MONTT,(Prophet + residuos) + TFT precios,0.0,0.55,0.17500000000000002
+crudas,LN,QUILLOTA,(Prophet + residuos) + TFT precios,0.0,0.775,0.2
+crudas,LN,TARAPACA,(Prophet + residuos) + TFT precios,0.0,0.775,0.25
+crudas,DyT,ATACAMA,(Prophet + residuos) + TFT precios,0.0,0.8,0.05
+crudas,DyT,CARDONES,(Prophet + residuos) + TFT precios,0.0,0.775,0.35000000000000003
+crudas,DyT,CHARRUA,(Prophet + residuos) + TFT precios,0.025,0.7250000000000001,0.35000000000000003
+crudas,DyT,CRUCERO,TFT precios solo,0.0,0.775,0.25
+crudas,DyT,P.AZUCAR,(Prophet + residuos) + TFT precios,0.0,0.775,0.5
+crudas,DyT,P.MONTT,(Prophet + residuos) + TFT precios,0.0,0.525,0.4
+crudas,DyT,QUILLOTA,(Prophet + residuos) + TFT precios,0.0,0.775,0.375
+crudas,DyT,TARAPACA,TFT precios solo,0.0,0.775,0.1

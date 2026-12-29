@@ -1,0 +1,21 @@
+Caso,A,B,A_menor_error,gana_horario,pierde_horario,gana_diario,pierde_diario
+h1 MAE,TFT,LASSO,8,8,0,8,0
+h1 MAE,TFT,LAD,7,2,0,1,0
+h1 MAE,TFT crudas,LASSO,8,8,0,8,0
+h1 MAE,TFT crudas,LAD,7,7,0,7,0
+h1 MAE,LASSO,LASSO sin sol,8,8,0,8,0
+h1 MAE,LAD,LAD sin sol,8,8,0,8,0
+h1 MAE,LAD,Persistencia,8,8,0,8,0
+h1 cuadratico,TFT,LASSO,0,0,1,0,1
+h1 cuadratico,TFT,LAD,2,0,0,0,0
+h1 cuadratico,TFT crudas,LASSO,2,0,1,0,1
+h1 cuadratico,TFT crudas,LAD,6,1,0,1,0
+h1 MAE 7-8,TFT,LAD,4,0,0,0,0
+h1 MAE 7-8,TFT crudas,LAD,7,0,0,0,0
+h1 MAE 10-16,TFT,LAD,5,5,0,5,0
+h1 MAE 10-16,TFT crudas,LAD,7,5,0,5,0
+h1 MAE 19-21,TFT,LAD,7,2,0,2,0
+h1 MAE 19-21,TFT crudas,LAD,7,2,0,2,0
+h24 MAE,TFT,LASSO,3,2,3,0,3
+h24 MAE,TFT,LAD,0,0,8,0,8
+h24 MAE,LAD,Persistencia 24 h,8,8,0,8,0

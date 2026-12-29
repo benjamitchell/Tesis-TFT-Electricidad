@@ -318,7 +318,7 @@ La Tabla \ref{tab:mejores_estrategias} presenta la mejor estrategia por barra se
     \label{tab:mejores_estrategias}
 \end{table}
 
-Los resultados revelan patrones similares a los de una selección por prueba, con una diferencia importante. Primero, el ensamble supera a Prophet en las ocho barras con mejoras de entre el 57.4\% (Atacama) y el 71.0\% (Puerto Montt) en MAE, confirmando que la combinación de modelos aporta valor significativo respecto a la descomposición temporal por sí sola. Segundo, en las ocho barras gana (Prophet $+$ residuos) $+$ TFT precios, con mejoras de hasta 3.7\% (Cardones) respecto al TFT solo. Tercero, y a diferencia de una selección por prueba (que por construcción nunca puede rendir peor que la alternativa más simple), en Atacama la estrategia elegida en validación resulta 0.5\% \emph{peor} que el TFT solo una vez evaluada en prueba: es el costo esperable de seleccionar sin mirar el conjunto de evaluación.
+Los resultados muestran tres patrones. Primero, el ensamble supera a Prophet en las ocho barras con mejoras de entre el 57.4\% (Atacama) y el 71.0\% (Puerto Montt) en MAE, confirmando que la combinación de modelos aporta valor significativo respecto a la descomposición temporal por sí sola. Segundo, en las ocho barras gana (Prophet $+$ residuos) $+$ TFT precios, con mejoras de hasta 3.7\% (Cardones) respecto al TFT solo. Tercero, en Atacama la estrategia elegida en validación resulta 0.5\% \emph{peor} que el TFT solo una vez evaluada en prueba: es el costo esperable de seleccionar sin mirar el conjunto de evaluación.
 
 Cabe destacar que la estrategia Prophet$+$residuos optimizada presenta un MAE significativamente mayor que las demás estrategias en todas las barras (14--36\,USD/MWh frente a 6--14\,USD/MWh), lo que sugiere que los residuos del TFT por sí solos, sin el anclaje del TFT de precios, no constituyen una señal suficientemente informativa para el ensamble. Esta observación refuerza el rol del $\text{TFT}_\text{LN}$ de precios como componente dominante del modelo híbrido.
 
@@ -438,7 +438,7 @@ Los resultados del $\text{TFT}_\text{DyT}$ son cualitativamente equivalentes a l
 
 El modelo de residuos presenta, al igual que con $\text{TFT}_\text{LN}$, un R$^2$ sistemáticamente inferior al de precios en todas las barras, entre $0.619$ (Atacama) y $0.827$ (Puerto Montt) en prueba.\footnote{Como en la Tabla \ref{tab:tft_residuos_resultados}, las métricas se calculan contra el residuo reconstruido a partir de la serie de precios cruda.} Las métricas de error absoluto reportadas son comparables entre el modelo de precios y el de residuos, con diferencias en MAE menores a $1.8$\,USD/MWh en la mayoría de las barras, lo que confirma que ambas instancias del TFT aportan información complementaria al ensamble independientemente del mecanismo de normalización utilizado.
 
-No se observa un patrón sistemático respecto a qué modelo, precios o residuos, se desempeña mejor con $\text{TFT}_\text{DyT}$ en comparación con $\text{TFT}_\text{LN}$. En algunas barras DyT supera a LN en el modelo de precios pero no en el de residuos, y en otras ocurre lo contrario. Esta ausencia de patrón es consistente con la hipótesis de diversidad estructural planteada en la Sección 2.4.5: las diferencias entre ambas arquitecturas no reflejan una ventaja predictiva media sistemática sino patrones de error cualitativamente distintos ante eventos extremos, que es lo que el Stacking Optimization puede explotar para mejorar la predicción conjunta.
+No se observa un patrón sistemático respecto a qué modelo, precios o residuos, se desempeña mejor con $\text{TFT}_\text{DyT}$ en comparación con $\text{TFT}_\text{LN}$. En algunas barras DyT supera a LN en el modelo de precios pero no en el de residuos, y en otras ocurre lo contrario. La comparación formal entre ambas arquitecturas se presenta en la Sección \ref{sec:ln_vs_dyt}.
 
 \subsection{Sol+Clima (S+C) con \texorpdfstring{$\text{TFT}_\text{DyT}$}{TFT DyT}}
 
@@ -739,6 +739,10 @@ Las secciones anteriores presentaron P+C (Prophet+Clima, con Stacking Optimizati
 
 La elección de S+C no depende de haber mirado el conjunto de prueba. Repetida en la segunda mitad de la validación, donde P+C tiene además la ventaja de que su estrategia de Stacking se elige en esas mismas horas, S+C obtiene un MAE menor en 15 de las 16 combinaciones (10.35 frente a 10.69\,USD/MWh en promedio con LN), con 7 diferencias significativas tras la corrección de Holm-Bonferroni, todas a favor de S+C; la única excepción nominal, Puerto Montt con DyT, no es significativa.
 
+\textbf{¿Resiste esta ventaja el criterio aplicado a LN y DyT?} El test de Diebold-Mariano compara dos modelos ya entrenados, y la Sección \ref{sec:seeds_ln_dyt} mostró que diferencias de 0.13 a 0.21\,USD/MWh no se distinguen de la variabilidad de volver a entrenar. Las diferencias de la Tabla \ref{tab:pc_vs_sc} (0.05 a 0.54\,USD/MWh) son del mismo orden, por lo que corresponde aplicarles la misma exigencia. En las tres barras con cinco semillas de S+C (Tabla \ref{tab:5seeds}), la media de S+C-LN queda 2.4 desviaciones estándar bajo el MAE de P+C-LN en Atacama ($6.63 \pm 0.15$ frente a 6.98) y 2.3 en Charrúa ($8.08 \pm 0.10$ frente a 8.31), y con DyT la distancia es mayor (3.3 y 4.0 desviaciones). En Puerto Montt, en cambio, la media de S+C-LN ($13.96 \pm 0.30$) no mejora a P+C-LN (13.91), y la de S+C-DyT ($13.77 \pm 0.14$) tampoco mejora a P+C-DyT (13.71). La victoria de S+C-LN en Puerto Montt, significativa en la versión horaria del test, corresponde entonces a un entrenamiento favorable y no se cuenta como una ventaja de la estrategia: en esa barra ambas empatan.
+
+En el resto del sistema el resultado no descansa en una sola comparación, a diferencia del de LN y DyT, cuyo signo cambia entre barras. Lo respaldan cuatro evidencias: (i) el signo favorece a S+C en 14 de 16 combinaciones, cada una con modelos entrenados por separado, aunque sobre series correlacionadas entre barras; (ii) se repite en validación en 15 de 16; (iii) la ablación, que compara un TFT de precios por rama, sin Stacking, favorece a S+C de forma significativa en Atacama y Crucero (Tabla \ref{tab:ablacion}); y (iv) el modelo usa efectivamente la posición solar, que en el encoder recibe más peso que el clima en siete de las ocho barras (Sección \ref{sec:interpretabilidad_sc}). Quedan dos salvedades. La variabilidad entre semillas se midió solo para S+C y en tres barras, de modo que no se dispone de un test entre estrategias como el de Welch usado para LN y DyT. Además, 24 de los 32 modelos de P+C alcanzaron el tope de 100 épocas, frente a 6 de los 16 de S+C (Capítulo 5), lo que podría favorecer levemente a S+C.
+
 Este hallazgo, que la estrategia más simple es también la más precisa en la gran mayoría de los casos, es el resultado central de este trabajo, y motiva que S+C sea adoptada como estrategia de referencia en el resto de este capítulo. A 24 horas, sin embargo, P+C es algo más preciso (4.5\% menos MAE; Sección \ref{sec:h24_conclusiones}); lo que se mantiene en los dos horizontes es que S+C alcanza una precisión cercana con un único modelo. Como la evidencia no permite preferir una arquitectura de normalización sobre la otra (Sección \ref{sec:ln_vs_dyt}), se adopta LayerNorm, la normalización original del TFT y la de menor MAE en los modelos evaluados a una hora, y la selección final de este trabajo es \textbf{S+C-LN}: un único modelo, sin Stacking Optimization ni ajuste por barra, adoptado de forma uniforme en Conformal Prediction (Sección 4.6). Las extensiones de la Sección 4.8 retoman la comparación entre ambas arquitecturas donde es relevante para sus propios objetivos (por ejemplo, la robustez de la conclusión sobre Puerto Montt), en vez de asumir S+C-LN de antemano.
 
 \section{Conformal Prediction}
@@ -865,7 +869,7 @@ ACI se evalúa sobre la misma predicción cruda de S+C-LN que Split CP, LW Split
     \label{tab:aci_ln_resultados}
 \end{table}
 
-Dos patrones emergen de los resultados, y uno de ellos corrige una lectura que se sostenía al 95\% de cobertura. Primero, la cobertura empírica se mantiene mucho más cerca del nominal que en Split CP: el error de cobertura va de 0.12 (Puerto Montt) a 0.40 puntos porcentuales (Quillota), frente a 0.01--1.71 puntos en Split CP (Sección \ref{sec:split_cp_clasico}), confirmando que la adaptación \textit{online} de $\alpha_t$ corrige el sesgo de sobrecobertura estructural del cuantil fijo también a este nivel. Segundo, a diferencia del resultado al 95\% (donde ACI resultaba 8.0\% más angosto que Split CP), al 90\% el ancho de intervalo de ACI es, en promedio, 3.2\% \textbf{más ancho} que el de Split CP (42.2 vs.\ 40.9\,USD/MWh), más ancho en seis de las ocho barras y prácticamente igual en Cardones y Pan de Azúcar. El nivel adaptado promedio ($\bar\alpha_t$) oscila entre 0.1279 (Quillota) y 0.1412 (Pan de Azúcar) (sistemáticamente por encima del $\alpha=0.10$ objetivo), es decir, el mecanismo de adaptación \textit{online} converge a un nivel efectivo más laxo que el nominal para mantener la cobertura marginal correcta, lo que se traduce en un cuantil, y por lo tanto un intervalo, levemente más amplio que el cuantil fijo de Split CP a este nivel. La ventaja de ACI frente a Split CP no es entonces un ancho uniformemente menor en todo nivel de cobertura, sino una calibración consistentemente mejor que, combinada con el ancho, determina cuál método resulta preferible según la métrica agregada que se use (Sección \ref{sec:lwacp_comparativa}).
+Dos patrones emergen de los resultados, y uno de ellos corrige una lectura que se sostenía al 95\% de cobertura. Primero, la cobertura empírica se mantiene mucho más cerca del nominal que en Split CP: el error de cobertura va de 0.12 (Puerto Montt) a 0.40 puntos porcentuales (Quillota), frente a 0.01--1.71 puntos en Split CP (Sección \ref{sec:split_cp_clasico}), confirmando que la adaptación \textit{online} de $\alpha_t$ corrige el sesgo de sobrecobertura estructural del cuantil fijo también a este nivel. Segundo, a diferencia del resultado al 95\% (donde ACI resultaba 8.0\% más angosto que Split CP), al 90\% el ancho de intervalo de ACI es, en promedio, 3.2\% \textbf{más ancho} que el de Split CP (42.2 vs.\ 40.9\,USD/MWh), más ancho en seis de las ocho barras y prácticamente igual en Cardones y Pan de Azúcar. El nivel adaptado promedio ($\bar\alpha_t$) oscila entre 0.1299 (Quillota) y 0.1388 (Cardones), sistemáticamente por encima del $\alpha=0.10$ objetivo. Un $\alpha_t$ mayor produce por sí solo un cuantil menor, no mayor, de modo que el mayor ancho medio no se explica por ese promedio sino por la oscilación de $\alpha_t$ a su alrededor: en la cola, el cuantil de los errores es una función convexa del nivel, por lo que los períodos con $\alpha_t$ bajo ensanchan el intervalo más de lo que lo angostan los períodos con $\alpha_t$ alto (desigualdad de Jensen). La ventaja de ACI frente a Split CP no es entonces un ancho uniformemente menor en todo nivel de cobertura, sino una calibración consistentemente mejor que, combinada con el ancho, determina cuál método resulta preferible según la métrica agregada que se use (Sección \ref{sec:lwacp_comparativa}).
 
 \subsection{LW Split CP}
 \label{sec:lw_split_cp}
@@ -928,7 +932,7 @@ A diferencia de lo observado al 95\% de cobertura, donde LW-ACP producía los in
 \subsection{Comparativa de métodos: SCP, ACI, LW-ACP y CQR}
 \label{sec:lwacp_comparativa}
 
-Con todos los métodos evaluados sobre S+C-LN y sobre el mismo predictor puntual crudo, las tres variantes principales de Split CP forman un linaje conceptual de dos pasos, más una comparación externa: Split CP (SCP) es el método base de calibración por cuantil fijo (Sección \ref{sec:split_cp_clasico}); ACI añade adaptación \textit{online} del nivel de cobertura, el mecanismo de Gibbs y Candès (2021, Sección 2.6.4), con $\gamma = 0.05$ (Sección \ref{sec:aci}); y LW-ACP, la combinación evaluada en este trabajo, aplica ese mismo mecanismo sobre el puntaje ponderado por hora de LW Split CP (Sección \ref{sec:lwacp_resultados}, Sección \ref{sec:lwacp} del Marco Teórico). CQR se incluye como comparación externa a la familia de Conformal Prediction (Sección \ref{sec:cqr}), al estimar cuantiles condicionales directamente mediante regresión cuantílica en vez de calibrar un cuantil de no conformidad. Esta comparación se realiza al 90\% de cobertura nominal, el nivel principal adoptado en este capítulo (Sección \ref{sec:cp_configuracion_general} de la Metodología). La Tabla \ref{tab:lw_comparativa} resume el ancho medio, la desviación de cobertura, el \textit{interval score} de Winkler, que penaliza conjuntamente el ancho del intervalo y la magnitud de la no-cobertura, a diferencia del ancho y la cobertura marginal por separado (Sección \ref{sec:metricas_cp}), y la pérdida pinball de cada extremo (Ecuación \ref{eq:pinball_cp}), que indica cuánto se paga en cada cola del intervalo, de los cinco métodos, promediados sobre las ocho barras.
+Con todos los métodos evaluados sobre S+C-LN y sobre el mismo predictor puntual crudo, las tres variantes principales de Split CP forman un linaje conceptual de dos pasos, más una comparación externa: Split CP (SCP) es el método base de calibración por cuantil fijo (Sección \ref{sec:split_cp_clasico}); ACI añade adaptación \textit{online} del nivel de cobertura, el mecanismo de Gibbs y Candès (2021, Sección 2.6.4), con $\gamma = 0.05$ (Sección \ref{sec:aci}); y LW-ACP, la combinación evaluada en este trabajo, aplica ese mismo mecanismo sobre el puntaje ponderado por hora de LW Split CP (Sección \ref{sec:lwacp_resultados}, Sección \ref{sec:lwacp} del Marco Teórico). CQR, también conformal, se incluye como comparación externa a ese linaje de \textit{scores} de residuo absoluto (Sección \ref{sec:cqr}), al estimar cuantiles condicionales directamente mediante regresión cuantílica en vez de calibrar un cuantil de no conformidad. Esta comparación se realiza al 90\% de cobertura nominal, el nivel principal adoptado en este capítulo (Sección \ref{sec:cp_configuracion_general} de la Metodología). La Tabla \ref{tab:lw_comparativa} resume el ancho medio, la desviación de cobertura, el \textit{interval score} de Winkler, que penaliza conjuntamente el ancho del intervalo y la magnitud de la no-cobertura, a diferencia del ancho y la cobertura marginal por separado (Sección \ref{sec:metricas_cp}), y la pérdida pinball de cada extremo (Ecuación \ref{eq:pinball_cp}), que indica cuánto se paga en cada cola del intervalo, de los cinco métodos, promediados sobre las ocho barras.
 
 \begin{table}[htbp]
     \centering
@@ -1062,7 +1066,7 @@ La variante robusta redistribuye el ancho entre horas: lo reduce en la madrugada
 
 \subsection{Selección del mejor método de CP}
 
-LW-ACP es el método de Conformal Prediction seleccionado para el pipeline final. Al 90\% de cobertura nominal (el nivel principal de este capítulo) ningún método domina todas las métricas a la vez (Sección \ref{sec:lwacp_comparativa}): LW Split CP tiene el ancho medio más bajo (40.69\,USD/MWh) y ACI la mejor calibración (0.0023 de desviación media), pero LW-ACP obtiene el mejor resultado en la métrica que combina ambas dimensiones, el \textit{interval score} de Winkler (71.87), y la menor pinball superior (2.066), con una calibración (0.0024) prácticamente idéntica a la de ACI y sensiblemente mejor que la de los dos métodos sin adaptación \textit{online} (0.0108--0.0112). Al 95\% de cobertura (Tabla \ref{tab:cp_niveles_full}) la ventaja de LW-ACP es más completa: ahí sí combina el mejor resultado en ancho, calibración y Winkler simultáneamente. En ambos niveles, la fuente principal de la ventaja de LW-ACP es la adaptación \textit{online} del nivel de cobertura heredada de ACI, con un aporte adicional menor y consistente de la ponderación horaria vía $\hat{\sigma}_h$ (Sección \ref{sec:lwacp_comparativa}). CQR, la comparación externa, resulta el método más ancho de los cinco en ambos niveles y el peor calibrado al 90\%, aunque con un Winkler cercano al de ACI a ese nivel.
+LW-ACP es el método de Conformal Prediction seleccionado para el pipeline final. Al 90\% de cobertura nominal (el nivel principal de este capítulo) ningún método domina todas las métricas a la vez (Sección \ref{sec:lwacp_comparativa}): LW Split CP tiene el ancho medio más bajo (40.69\,USD/MWh) y ACI la mejor calibración (0.0023 de desviación media), pero LW-ACP obtiene el mejor resultado en la métrica que combina ambas dimensiones, el \textit{interval score} de Winkler (71.87), y la menor pinball superior (2.066), con una calibración (0.0024) prácticamente idéntica a la de ACI y sensiblemente mejor que la de los dos métodos sin adaptación \textit{online} (0.0108--0.0112). Al 95\% de cobertura (Tabla \ref{tab:cp_niveles_full}) la ventaja de LW-ACP es más completa: ahí sí combina el mejor resultado en ancho, calibración y Winkler simultáneamente. En ambos niveles, la fuente principal de la ventaja de LW-ACP es la adaptación \textit{online} del nivel de cobertura heredada de ACI, con un aporte adicional menor de la ponderación horaria vía $\hat{\sigma}_h$, que al 90\% no es consistente entre barras: solo es significativo en Puerto Montt, y en Cardones ACI es significativamente mejor (Sección \ref{sec:lwacp_comparativa}). CQR, la comparación externa, resulta el método más ancho de los cinco en ambos niveles y el peor calibrado al 90\%, aunque con un Winkler cercano al de ACI a ese nivel.
 
 La cobertura condicional (Sección \ref{sec:cobertura_condicional}) matiza esta elección sin invalidarla: LW-ACP es notablemente más estable que Split CP mes a mes, pero menos uniforme hora a hora, con una brecha de cobertura concreta en las horas de transición solar, que se verifica en ambos niveles de cobertura evaluados. La elección de LW-ACP se sostiene en su desempeño agregado (Winkler, que combina ancho y calibración, y pinball superior) y en su estabilidad mes a mes frente a la deriva temporal, no en dominar todas las métricas por separado a todo nivel de cobertura. La heterogeneidad horaria se reduce en buena parte con la variante robusta de la Sección \ref{sec:lwacp_robusto}, que reemplaza la desviación estándar horaria por un cuantil horario y mejora además el Winkler en las ocho barras al 90\%.
 
@@ -1111,7 +1115,9 @@ El resultado depende de la zona. En Cardones, Charrúa, Pan de Azúcar, Quillota
 
 El criterio, además, no clasifica como desfase cualquier error grande en una rampa. Aplicado a la persistencia estacional, clasifica como desfase 26 de los 160 mayores errores de las ocho barras (16\%), frente a 82 del TFT (51\%); sin las tres barras del norte, donde ambos modelos quedan dominados por el apagón, la diferencia es de 13 frente a 69 de 100. La hipótesis de eventos inusuales explica, por lo tanto, los mayores errores del norte, concentrados en un solo evento, y el desfase de fase explica la mayoría de los errores extremos del resto del sistema.
 
-Puerto Montt se aparta de este patrón en otro sentido: 19 de sus 20 mayores errores se clasifican como desfase de fase (reducción mediana del 98\%, la más alta del grupo), pero solo 1 de ellos ocurre en las horas de transición solar 07:00--08:00 o 19:00--21:00, frente a 4--6 en Cardones, Charrúa, Pan de Azúcar y Quillota. Esto es consistente con el resto de la caracterización de Puerto Montt en este capítulo (Sección \ref{sec:pmontt_desempeno}): el desfase de fase es un patrón general del modelo, no específico del ciclo solar, y en Puerto Montt se manifiesta fuera de las transiciones de amanecer y atardecer, posiblemente en torno a la dinámica hidrológica que es razonable esperar en la zona.
+Este control no responde, sin embargo, otra pregunta: si el desfase distingue al modelo de la persistencia de un paso. Acertar una rampa con una hora de retraso es exactamente lo que hace $\hat{y}_t = y_{t-1}$, y al aplicarle el criterio, 19 de sus 20 mayores errores se clasifican como desfase en cada una de las ocho barras (152 de 160, frente a 82 de 160 del TFT). El desfase debe leerse, entonces, como la señal de que en esas horas el modelo se apoya en el último precio observado y reacciona a la transición en vez de anticiparla. No implica que el modelo equivalga a la persistencia: en siete barras su MAE es entre un 21\% y un 36\% menor, y la ventaja es mayor justamente en la rampa de la tarde (Sección \ref{sec:lineal_persistencia}).
+
+Puerto Montt se aparta de este patrón en otro sentido: 19 de sus 20 mayores errores se clasifican como desfase de fase (reducción mediana del 98\%, la más alta del grupo), pero solo 1 de ellos ocurre en las horas de transición solar 07:00--08:00 o 19:00--21:00, frente a 4--6 en Cardones, Charrúa, Pan de Azúcar y Quillota. Esto es consistente con el resto de la caracterización de Puerto Montt en este capítulo (Sección \ref{sec:pmontt_desempeno}): el desfase de fase es un patrón general del modelo, no específico del ciclo solar, y en Puerto Montt se manifiesta fuera de las transiciones de amanecer y atardecer, posiblemente en torno a la dinámica hidrológica que es razonable esperar en la zona. Es también la barra donde la lectura anterior pesa más: con un \textit{skill score} de solo 0.036 frente a la persistencia (Tabla \ref{tab:tft_sc_ln_resultados}), negativo cuando sobreestimar es lo más costoso (Tabla \ref{tab:perdida_asimetrica}), y casi todos sus errores extremos clasificados como desfase, en Puerto Montt el modelo se comporta casi como la persistencia.
 
 Veamos más de cerca algunos de estos errores. La Figura \ref{fig:phase_shift_panel} muestra dos casos de cada tipo. Los desfases de fase (arriba) se ven como un retraso en el inicio de un cambio de la serie: en Cardones, el modelo reproduce la forma y la magnitud de la rampa del atardecer, pero una hora después que la serie real; en Quillota reproduce incluso un \textit{spike} de 175\,USD/MWh, también con una hora de retraso. El error es grande solo en la hora en que la serie real ya cambió y la predicción todavía no. Los eventos estructurales (abajo) se ven, en cambio, como episodios anómalos que el modelo no sigue: en Atacama, tras el apagón, el costo marginal salta a 576.82\,USD/MWh durante once horas y se mantiene luego en 519.3\,USD/MWh durante otras doce, y el modelo, aunque reacciona, no supera los 300\,USD/MWh; en Cardones, un \textit{spike} aislado de una sola hora, de unos 215\,USD/MWh, sin ninguna señal previa en la serie. En estos casos desplazar la predicción no reduce el error, porque la predicción nunca llega al nivel de la serie real. Las primeras once horas del apagón no entran, sin embargo, en el análisis: el valor de 576.82\,USD/MWh es el mismo en las ocho barras y corresponde a un precio de falla administrativo, no a un precio de mercado, por lo que se excluye como en el resto de la evaluación (Sección \ref{sec:cp_configuracion_general}); los errores del apagón clasificados como estructurales son los de las doce horas siguientes.
 
@@ -1204,7 +1210,7 @@ En síntesis, el TFT de S+C usa la posición solar tanto para describir el pasad
 
 \section{Extensiones y análisis complementarios}
 
-Además de la comparación central entre P+C y S+C presentada en las secciones anteriores, esta sección reúne los análisis complementarios descritos en la Sección \ref{sec:extensiones_meta}, ordenados en cuatro bloques. El primero evalúa variantes del modelo: variables hídricas para Puerto Montt (Sección \ref{sec:pmontt_desempeno}), el entrenamiento sin recorte de outliers (Sección \ref{sec:piloto_outliers}) y un modelo global para las ocho barras (Sección \ref{sec:matriz_outliers}). El segundo extiende el trabajo a 24 horas (Sección \ref{sec:h24_dayahead}) y explica sus diferencias con el horizonte de una hora mediante la interpretabilidad del modelo y una ablación de variables (Sección \ref{sec:interpretabilidad_ablacion}). El tercero revisa la robustez de la evaluación frente a una función de pérdida asimétrica (Sección \ref{sec:perdida_asimetrica}). El cuarto contrasta el modelo con referencias externas: la literatura reciente para el mismo mercado (Sección \ref{sec:crucero_leon}) y el costo marginal programado del CEN (Sección \ref{sec:cen_programado}).
+Además de la comparación central entre P+C y S+C presentada en las secciones anteriores, esta sección reúne los análisis complementarios descritos en la Sección \ref{sec:extensiones_meta}, ordenados en cuatro bloques. El primero evalúa variantes del modelo: variables hídricas para Puerto Montt (Sección \ref{sec:pmontt_desempeno}), el entrenamiento sin recorte de outliers (Sección \ref{sec:piloto_outliers}) y un modelo global para las ocho barras (Sección \ref{sec:matriz_outliers}). El segundo extiende el trabajo a 24 horas (Sección \ref{sec:h24_dayahead}) y explica sus diferencias con el horizonte de una hora mediante la interpretabilidad del modelo y una ablación de variables (Sección \ref{sec:interpretabilidad_ablacion}). El tercero revisa la robustez de la evaluación frente a una función de pérdida asimétrica (Sección \ref{sec:perdida_asimetrica}) y por hora del día, y la contrasta con un modelo lineal para distinguir qué conclusiones dependen de la arquitectura (Sección \ref{sec:lineal_persistencia}). El cuarto contrasta el modelo con referencias externas: la literatura reciente para el mismo mercado (Sección \ref{sec:crucero_leon}) y el costo marginal programado del CEN (Sección \ref{sec:cen_programado}).
 
 \subsection{Puerto Montt: features hídricas (H+C y S+H+C)}
 \label{sec:pmontt_desempeno}
@@ -1296,6 +1302,8 @@ Puerto Montt sigue siendo la barra de peor desempeño del sistema bajo cualquier
 \label{sec:piloto_outliers}
 
 La segunda variante deja de lado la estrategia de variables y revisa el preprocesamiento: si el recorte de outliers en entrenamiento (Sección 3.2.1) afectó al modelo propuesto. La Tabla \ref{tab:piloto_outliers_h1} presenta, a horizonte $h=1$, el MAE general y el MAE condicional al régimen de precio alto (percentil 95 o superior de la serie cruda de prueba) del modelo entrenado sin recorte de outliers (Sección \ref{sec:piloto_outliers_meta} de la Metodología), comparado contra el modelo principal, para las ocho barras del SEN (las cuatro barras originales del piloto y las cuatro restantes, en las que se extendió el procedimiento). Además de las variaciones porcentuales, se reporta el valor $p$ del test de Diebold-Mariano sobre el error absoluto (Sección \ref{sec:dm_ln_dyt}) y el valor $p$ de un \textit{bootstrap} por bloques de días para el cambio en el MAE de régimen alto. Ambos modelos se evalúan contra la serie cruda, sobre las mismas fechas de prueba. Para que la comparación aísle el efecto del recorte en entrenamiento, el modelo actual se evalúa aquí con entradas crudas en validación y prueba, igual que el piloto. Se usan los mismos \textit{checkpoints}, sin reentrenar; con entradas crudas su MAE promedio de prueba es de 7.921\,USD/MWh, frente a 8.005 con las entradas recortadas del resto del capítulo, sin diferencias significativas según Diebold-Mariano en ninguna barra.
+
+Las comparaciones centrales a una hora se repitieron con entradas crudas en validación y prueba, con los mismos modelos y reajustando los pesos del \textit{Stacking}. S+C supera a P+C en 14 de 16 combinaciones, 9 de ellas significativas tras la corrección de Holm-Bonferroni, igual que en los resultados principales (Sección \ref{sec:pc_vs_sc}); en Puerto Montt ambas estrategias siguen empatadas al considerar la variabilidad entre semillas, y LW-ACP robusto supera a ACI en las ocho barras. Cambian tres detalles: en validación, S+C gana en 14 de las 16 combinaciones en vez de 15; entre arquitecturas, la ventaja de DyT en Tarapacá bajo S+C pasa a ser significativa en la versión horaria del test, aunque no en la diaria; y, al 90\%, CQR iguala el Winkler de LW-ACP (70.56 frente a 70.58\,USD/MWh).
 
 \begin{table}[htbp]
     \centering
@@ -1436,7 +1444,7 @@ Establecido el efecto del recorte de outliers en los modelos por barra, la sigui
 
 Ni el recorte de outliers en entrenamiento ni la granularidad del modelo cambian de forma importante el desempeño: los cuatro modelos tienen un MAE promedio de entre 7.886 y 7.984\,USD/MWh. El modelo por barra sin recorte obtiene los menores errores extremos y el menor Winkler, con un MAE general prácticamente igual al del modelo por barra con recorte (7.905 frente a 7.921), y el global con recorte, el menor MAE promedio, por Puerto Montt. Lo que sí empeora los errores extremos es recortar las entradas al predecir, como hace el modelo principal (Sección \ref{sec:piloto_outliers}). Estos resultados deben leerse con cautela: cada configuración se entrenó una sola vez, por lo que parte de las diferencias puede deberse a la inicialización aleatoria, y las ocho barras comparten sistema y período, por lo que no constituyen ocho evidencias independientes.
 
-\subsection{Evaluación a horizonte \textit{day-ahead} ($h=24$)}
+\subsection{Evaluación a horizonte de 24 horas ($h=24$)}
 \label{sec:h24_dayahead}
 
 Resueltas las preguntas sobre las variantes del modelo, esta subsección aborda la extensión natural del trabajo: si los resultados obtenidos a una hora se mantienen a 24 horas. La Tabla \ref{tab:h24_resumen} presenta el MAE promedio sobre los 24 pasos del horizonte, el MAE del primer y del último paso, y el \textit{skill score} promedio respecto a la persistencia estacional de 24 horas (Sección \ref{sec:baselines}), para las ocho barras y ambas arquitecturas evaluadas a $h=24$ (Sección \ref{sec:h24_dayahead_meta} de la Metodología).
@@ -1467,13 +1475,13 @@ Resueltas las preguntas sobre las variantes del modelo, esta subsección aborda 
         \bottomrule
     \end{tabular}
     \vspace{0.2cm}
-    \caption{MAE (USD/MWh) y \textit{skill score} promedio sobre los 24 pasos del horizonte \textit{day-ahead}, respecto a la persistencia estacional de 24 horas.}
+    \caption{MAE (USD/MWh) y \textit{skill score} promedio sobre los 24 pasos del horizonte, respecto a la persistencia estacional de 24 horas.}
     \label{tab:h24_resumen}
 \end{table}
 
-En el primer paso del horizonte ($h=1$ dentro del modelo MIMO de 24 pasos) el modelo supera cómodamente a la persistencia de 24 horas en las 16 combinaciones de barra y arquitectura, con un MAE comparable al del pipeline principal de $h=1$ (Tabla \ref{tab:tft_sc_ln_resultados}). El MAE crece, casi siempre paso a paso, a medida que el horizonte avanza (entre 20\% y 86\% peor en el paso 24 que en el paso 1, según la barra), un patrón esperable dado que la incertidumbre acumulada de un pronóstico a 24 horas es sustancialmente mayor que la de un pronóstico a una hora. En promedio sobre los 24 pasos, el \textit{skill score} se vuelve negativo en 11 de las 16 combinaciones: el modelo, evaluado como predictor \textit{day-ahead} completo, queda en promedio empatado o levemente peor que la persistencia estacional de 24 horas, un baseline particularmente exigente para el costo marginal eléctrico dado su marcado ciclo diario. Charrúa y Quillota (LN y DyT) y Tarapacá (LN) son la excepción, con \textit{skill score} promedio levemente positivo; en el otro extremo, Crucero y Cardones quedan entre 13\% y 34\% por detrás de la persistencia.
+En el primer paso del horizonte ($h=1$ dentro del modelo MIMO de 24 pasos) el modelo supera cómodamente a la persistencia de 24 horas en las 16 combinaciones de barra y arquitectura, con un MAE comparable al del pipeline principal de $h=1$ (Tabla \ref{tab:tft_sc_ln_resultados}). El MAE crece, casi siempre paso a paso, a medida que el horizonte avanza (entre 20\% y 86\% peor en el paso 24 que en el paso 1, según la barra), un patrón esperable dado que la incertidumbre acumulada de un pronóstico a 24 horas es sustancialmente mayor que la de un pronóstico a una hora. En promedio sobre los 24 pasos, el \textit{skill score} se vuelve negativo en 11 de las 16 combinaciones: el modelo, evaluado sobre las 24 horas completas, queda en promedio empatado o levemente peor que la persistencia estacional de 24 horas, un baseline particularmente exigente para el costo marginal eléctrico dado su marcado ciclo diario. Charrúa y Quillota (LN y DyT) y Tarapacá (LN) son la excepción, con \textit{skill score} promedio levemente positivo; en el otro extremo, Crucero y Cardones quedan entre 13\% y 34\% por detrás de la persistencia. Un modelo lineal con la misma información, ajustado con error absoluto, sí supera a esta persistencia en las ocho barras (Sección \ref{sec:lineal_persistencia}), por lo que el resultado describe al TFT evaluado y no un límite del horizonte.
 
-Este resultado no contradice el hallazgo central de este trabajo (Sección \ref{sec:pc_vs_sc}), pero delimita su alcance: la arquitectura y los hiperparámetros de S+C-LN, fijados para $h=1$ (Tabla \ref{tab:tft_config}), no generalizan automáticamente a un horizonte \textit{day-ahead} completo sin ajustes adicionales (la misma limitación de esfuerzo de ajuste asimétrico señalada en la Sección \ref{sec:ln_vs_dyt}, aquí aplicada al horizonte en vez de a la arquitectura).
+Este resultado no contradice el hallazgo central de este trabajo (Sección \ref{sec:pc_vs_sc}), pero delimita su alcance: la arquitectura y los hiperparámetros de S+C-LN, fijados para $h=1$ (Tabla \ref{tab:tft_config}), no generalizan automáticamente a un horizonte de 24 horas completo sin ajustes adicionales (la misma limitación de esfuerzo de ajuste asimétrico señalada en la Sección \ref{sec:ln_vs_dyt}, aquí aplicada al horizonte en vez de a la arquitectura).
 
 \subsubsection{Efecto de la capacidad del modelo}
 
@@ -1496,7 +1504,7 @@ Como seguimiento acotado a este resultado, la Tabla \ref{tab:h24_bigcap} compara
 
 Duplicar la capacidad del modelo mejora el MAE promedio en ambas barras (2.5\%--5.1\%) y acerca el \textit{skill score} promedio a cero sin llegar a hacerlo positivo. El patrón por paso es revelador: el modelo de mayor capacidad predice peor el primer paso del horizonte (Atacama: 9.92 $\to$ 11.28\,USD/MWh; Puerto Montt: 22.47 $\to$ 27.55\,USD/MWh) pero mejor el último (Atacama: 14.64 $\to$ 13.61\,USD/MWh; Puerto Montt: 41.73 $\to$ 40.92\,USD/MWh), es decir, deja de sobre-especializarse en el paso más cercano al presente y generaliza de forma más pareja a lo largo de las 24 horas, a costa de algo de precisión en el corto plazo. La capacidad del modelo es, entonces, un factor relevante para la degradación observada en $h=24$, aunque no suficiente por sí solo para revertirla (ningún \textit{skill score} promedio cruza a valores positivos), y una exploración más sistemática de capacidad (o de otros hiperparámetros no ajustados para este horizonte, Sección \ref{sec:h24_dayahead_meta}) queda como línea de trabajo futuro razonable dado el costo computacional medido de este experimento (entre 4 y 5 horas por barra en GPU).
 
-\subsubsection{Conformal Prediction a horizonte day-ahead}
+\subsubsection{Conformal Prediction a 24 horas}
 \label{sec:h24_cp}
 
 La degradación del MAE con el paso del horizonte (Tabla \ref{tab:h24_resumen}) no distingue si el modelo, además de errar más en promedio, pierde también la calibración de sus intervalos de predicción. Para responderlo, se calibra Split CP de forma independiente en cada uno de los 24 pasos (un cuantil de no conformidad por paso, calculado sobre el conjunto de validación de ese mismo paso y evaluado en su propio conjunto de prueba, contra la serie cruda) para las ocho barras, LN. Se reportan 90\% y 95\% de cobertura nominal, consistente con el resto de este capítulo (Sección \ref{sec:cp_configuracion_general} de la Metodología). La Tabla \ref{tab:h24_cp} y la Figura \ref{fig:h24_mae_ancho} presentan los resultados, promediados sobre las ocho barras.
@@ -1516,25 +1524,25 @@ La degradación del MAE con el paso del horizonte (Tabla \ref{tab:h24_resumen}) 
         \bottomrule
     \end{tabular}
     \vspace{0.2cm}
-    \caption{MAE y resultados de Split CP (calibrado por paso) a 90\% y 95\% de cobertura nominal, promedio de ocho barras, por paso del horizonte \textit{day-ahead}. MAE y Ancho en USD/MWh.}
+    \caption{MAE y resultados de Split CP (calibrado por paso) a 90\% y 95\% de cobertura nominal, promedio de ocho barras, por paso del horizonte de 24 horas. MAE y Ancho en USD/MWh.}
     \label{tab:h24_cp}
 \end{table}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{imagenes/fig_h24_mae_ancho.pdf}
-    \caption{MAE (izquierda) y ancho medio y cobertura empírica de Split CP al 90\% nominal (derecha) por paso del horizonte \textit{day-ahead}, promedio de ocho barras.}
+    \caption{MAE (izquierda) y ancho medio y cobertura empírica de Split CP al 90\% nominal (derecha) por paso del horizonte de 24 horas, promedio de ocho barras.}
     \label{fig:h24_mae_ancho}
 \end{figure}
 
 La cobertura empírica se mantiene dentro de una banda estrecha en los 24 pasos, tanto al 90\% (0.915--0.921) como al 95\% (0.958--0.961), pese a que el MAE crece 51.8\% entre el paso 1 y el paso 24 (12.91 a 19.60\,USD/MWh). Calibrar el cuantil de no conformidad de forma independiente en cada paso (en vez de usar un único cuantil global para los 24) absorbe correctamente esa degradación sin perder validez marginal en ningún punto del horizonte, la misma lógica que motiva ponderar por hora del día en LW Split CP y LW-ACP (Sección \ref{sec:lwacp}), aplicada aquí al paso del horizonte en vez de a la hora del día.
 
-El ancho del intervalo, en cambio, no crece de forma indefinida: aumenta con fuerza entre el paso 1 y aproximadamente el paso 12 (61.1 a 85.9\,USD/MWh al 90\%, un incremento de 41\%), y luego se estabiliza, con una leve declinación hacia el paso 24 (87.1\,USD/MWh, 0.4\% menor que el máximo del paso 19). Este aplanamiento es consistente con la naturaleza cíclica y de reversión a la media del costo marginal: la incertidumbre sobre el precio de la hora 15 de \textit{mañana} eventualmente satura en vez de seguir creciendo sin límite hacia el precio de la hora 15 de \textit{pasado mañana}, como ocurriría si la serie se comportara como una caminata aleatoria sin estructura periódica. Que el ancho se estabilice, y no solo el MAE, es evidencia de que la calibración se mantiene a lo largo de todo el horizonte \textit{day-ahead}. Su utilidad práctica, sin embargo, es limitada: al 90\%, el intervalo a 24 horas mide unos 87\,USD/MWh, casi el doble del precio medio de prueba (47\,USD/MWh), y el pronóstico puntual no supera a la persistencia diaria (Tabla \ref{tab:h24_resumen}).
+El ancho del intervalo, en cambio, no crece de forma indefinida: aumenta con fuerza entre el paso 1 y aproximadamente el paso 12 (61.1 a 85.9\,USD/MWh al 90\%, un incremento de 41\%), y luego se estabiliza, con una leve declinación hacia el paso 24 (87.1\,USD/MWh, 0.4\% menor que el máximo del paso 19). Este aplanamiento es consistente con la naturaleza cíclica y de reversión a la media del costo marginal: la incertidumbre sobre el precio de la hora 15 de \textit{mañana} eventualmente satura en vez de seguir creciendo sin límite hacia el precio de la hora 15 de \textit{pasado mañana}, como ocurriría si la serie se comportara como una caminata aleatoria sin estructura periódica. Que el ancho se estabilice, y no solo el MAE, es evidencia de que la calibración se mantiene a lo largo de todo el horizonte de 24 horas. Su utilidad práctica, sin embargo, es limitada: al 90\%, el intervalo a 24 horas mide unos 87\,USD/MWh, casi el doble del precio medio de prueba (47\,USD/MWh), y el pronóstico puntual no supera a la persistencia diaria (Tabla \ref{tab:h24_resumen}).
 
-\subsubsection{Análisis de errores extremos a horizonte day-ahead}
+\subsubsection{Análisis de errores extremos a 24 horas}
 \label{sec:h24_errores_extremos}
 
-La Sección \ref{sec:errores_extremos} identificó, para $h=1$, que la mayoría de los errores extremos del modelo corresponden a un desfase de fase de una a dos horas en las transiciones del costo marginal, salvo en las barras del norte, donde los concentra un evento estructural, el apagón del 25 de febrero de 2025. Para verificar si este mismo mecanismo explica los errores extremos del horizonte \textit{day-ahead}, se repite la misma metodología (los 20 errores absolutos más grandes del conjunto de validación, probando desplazamientos entre $-3$ y $+3$ horas y clasificando como desfase de fase si la reducción de error supera el 80\%) en Atacama (la misma barra ilustrativa de la Sección \ref{sec:errores_extremos}), para cada uno de los 24 pasos del modelo $h=24$. La Tabla \ref{tab:h24_errores_extremos} presenta los resultados en cinco pasos representativos.
+La Sección \ref{sec:errores_extremos} identificó, para $h=1$, que la mayoría de los errores extremos del modelo corresponden a un desfase de fase de una a dos horas en las transiciones del costo marginal, salvo en las barras del norte, donde los concentra un evento estructural, el apagón del 25 de febrero de 2025. Para verificar si este mismo mecanismo explica los errores extremos del horizonte de 24 horas, se repite la misma metodología (los 20 errores absolutos más grandes del conjunto de validación, probando desplazamientos entre $-3$ y $+3$ horas y clasificando como desfase de fase si la reducción de error supera el 80\%) en Atacama (la misma barra ilustrativa de la Sección \ref{sec:errores_extremos}), para cada uno de los 24 pasos del modelo $h=24$. La Tabla \ref{tab:h24_errores_extremos} presenta los resultados en cinco pasos representativos.
 
 \begin{table}[htbp]
     \centering
@@ -1559,7 +1567,7 @@ El resultado es similar al de $h=1$ en la misma barra. Desde el paso 2 en adelan
 
 Como a $h=1$, la causa es el apagón: 13 de los 20 mayores errores, de forma consistente en los 24 pasos, corresponden al 25 y 26 de febrero de 2025, coincidiendo con el apagón nacional del SEN del 25 de febrero de 2025 (un evento de indisponibilidad masiva e imprevisible, ajeno a cualquier variable climática o de calendario disponible como predictor). La diferencia con $h=1$ está en la magnitud: el modelo de un paso recibe información de la hora anterior y reacciona parcialmente al evento (su predicción sube hasta unos 300\,USD/MWh, Figura \ref{fig:phase_shift_panel}), mientras que el modelo $h=24$ pronostica el día completo a partir de información disponible el día anterior, sin ninguna posibilidad de anticipar un apagón no programado; el error resultante es sostenido durante gran parte del día siguiente (hasta 519\,USD/MWh, frente a 375\,USD/MWh en el modelo de $h=1$ en la misma barra), y aparece repetido en el conjunto de validación de todos los pasos porque las mismas horas del 25--26 de febrero forman parte del conjunto de validación de cada paso.
 
-Esto no es una deficiencia del modelo, sino una limitación inherente a cualquier pronóstico \textit{day-ahead}: ningún predictor, sin importar su arquitectura, puede anticipar 24 horas antes un apagón no programado. El mecanismo de desfase de fase sigue presente a $h=24$ (más de 90\% de reducción mediana entre los casos clasificados como tal desde el paso 3), y, como a $h=1$, los errores más extremos de Atacama los concentra un evento estructural único y no recurrente. Dado que febrero de 2025 cae dentro del conjunto de validación (junio 2024--mayo 2025, Sección \ref{sec:cp_configuracion_general}) y no del conjunto de prueba (mayo 2025--abril 2026), este evento infla el cuantil de calibración de Split CP (contribuyendo al ancho de intervalo reportado en la Sección \ref{sec:h24_cp}) sin afectar directamente la cobertura empírica medida en prueba, el mismo efecto que el apagón tiene a $h=1$ en las barras del norte, donde se suma al del desfase de fase (Sección \ref{sec:split_cp_clasico}).
+Esto no es una deficiencia del modelo, sino una limitación inherente a cualquier pronóstico a 24 horas: ningún predictor, sin importar su arquitectura, puede anticipar 24 horas antes un apagón no programado. El mecanismo de desfase de fase sigue presente a $h=24$ (más de 90\% de reducción mediana entre los casos clasificados como tal desde el paso 3), y, como a $h=1$, los errores más extremos de Atacama los concentra un evento estructural único y no recurrente. Dado que febrero de 2025 cae dentro del conjunto de validación (junio 2024--mayo 2025, Sección \ref{sec:cp_configuracion_general}) y no del conjunto de prueba (mayo 2025--abril 2026), este evento infla el cuantil de calibración de Split CP (contribuyendo al ancho de intervalo reportado en la Sección \ref{sec:h24_cp}) sin afectar directamente la cobertura empírica medida en prueba, el mismo efecto que el apagón tiene a $h=1$ en las barras del norte, donde se suma al del desfase de fase (Sección \ref{sec:split_cp_clasico}).
 
 \subsubsection{¿Se mantienen las conclusiones a 24 horas?}
 \label{sec:h24_conclusiones}
@@ -1593,7 +1601,7 @@ Las conclusiones de este trabajo se obtuvieron a una hora de anticipación, usad
 
 En siete de las ocho barras la heterocedasticidad horaria se mantiene en los 24 pasos, con estadísticos del mismo orden que a una hora. El contraste entre horas se suaviza (la razón entre la hora más y la menos dispersa baja de 2.4--4.0 a 1.6--2.9), porque a 24 horas el error crece en todas las horas y no solo en las de transición. Charrúa es la excepción: su estadístico cae a 1.4--6.1 y en ocho pasos intermedios deja de ser significativo. Quillota también se debilita (3.9--8.5), aunque sigue siendo significativa en los 24 pasos. El test ARCH-LM resulta significativo en las 192 combinaciones de barra y paso, pero a 24 horas es menos informativo que a una hora, porque los pronósticos de un mismo paso emitidos en horas consecutivas comparten información y eso induce autocorrelación en el residuo aunque la volatilidad no se agrupe.
 
-\paragraph{Métodos de Conformal Prediction.} La Tabla \ref{tab:h24_cp_metodos} compara los cuatro métodos de la familia conforme de la Sección \ref{sec:lwacp_comparativa} (CQR, la comparación externa, no se incluye), calibrados por separado en cada paso, al 90\% de cobertura nominal.
+\paragraph{Métodos de Conformal Prediction.} La Tabla \ref{tab:h24_cp_metodos} compara los cuatro métodos de la Sección \ref{sec:lwacp_comparativa} que comparten el \textit{score} de residuo absoluto, calibrados por separado en cada paso, al 90\% de cobertura nominal.
 
 \begin{table}[htbp]
     \centering
@@ -1831,6 +1839,120 @@ que penaliza la subestimación ($e>0$) con peso $\tau$ y la sobreestimación ($e
 \end{table}
 
 En siete de las ocho barras, la ventaja de S+C-LN sobre la persistencia es robusta a la asimetría de costos: el \textit{skill score} se mantiene positivo y de magnitud similar (0.20--0.38) en todo el rango de $\tau$ evaluado, con variaciones de a lo más 0.02--0.03 entre los extremos. Puerto Montt es la excepción, y de forma reveladora: con $\tau=0.2$ (sobreestimar es lo costoso), S+C-LN resulta ligeramente peor que la persistencia ($-$0.019); recién entre $\tau=0.2$ y $\tau=0.35$ el \textit{skill score} cruza a positivo, y solo alcanza +0.091 en el extremo opuesto ($\tau=0.8$). Es decir, en la barra de peor desempeño del sistema, la conclusión de que S+C-LN supera a un pronóstico ingenuo depende de qué tipo de error le resulta más costoso al agente, algo que el MAE simétrico, usado en el resto de este capítulo, no puede revelar por construcción. Para las siete barras restantes, en cambio, la ventaja del modelo es una conclusión sólida independientemente de esa asimetría.
+
+\subsection{Comparación con un modelo lineal y skill por hora del día}
+\label{sec:lineal_persistencia}
+
+Esta subsección revisa qué conclusiones se mantienen con un segundo tipo de modelo, el ARX lineal de la Sección \ref{sec:lineal_persistencia_meta}, y cuáles son propias del TFT.
+
+\textbf{La posición solar y la escala horaria robusta no dependen de la arquitectura.} La Tabla \ref{tab:lineal_transversal} muestra que la posición solar también reduce el MAE del modelo lineal, en las ocho barras y de forma significativa en ambas versiones del test, aunque cada regresión ya conoce la hora del día. La mejora promedio es de 1.9\% con LASSO y de 3.5\% con LAD, y se concentra en las rampas: con LAD, el MAE baja un 10.8\% entre las 7 y las 8 horas (de 13.05 a 11.63\,USD/MWh) y un 8.4\% entre las 19 y las 21 (de 14.23 a 13.04). Con LW-ACP robusto ocurre lo mismo: obtiene un Winkler menor que ACI en las ocho barras sobre los tres predictores.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        & \multicolumn{2}{c}{MAE} & \multicolumn{2}{c}{Winkler al 90\%} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        Modelo & Sin posición solar & Con posición solar & ACI & LW-ACP robusto \\
+        \midrule
+        Lineal (LASSO) & 8.89 & 8.73 & 69.45 & 65.33 \\
+        Lineal (LAD)   & 8.55 & 8.25 & 71.66 & 67.53 \\
+        S+C-LN         & --   & 8.01 & 72.31 & 69.15 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{Aporte de la posición solar y de LW-ACP robusto con dos tipos de modelo, a una hora, promedio de las ocho barras en el conjunto de prueba, contra la serie cruda, en USD/MWh. El TFT sin variables exógenas se evalúa en cuatro barras en la Sección \ref{sec:interpretabilidad_ablacion}.}
+    \label{tab:lineal_transversal}
+\end{table}
+
+\textbf{A una hora, la ventaja del TFT en precisión puntual es acotada.} La Tabla \ref{tab:lineal} compara ambos modelos por barra. S+C-LN obtiene un MAE un 8.3\% menor que la versión LASSO, con diferencias significativas en las ocho barras, pero parte de esa ventaja se debe a la función de pérdida: frente a LAD es un 3.0\% menor (8.01 frente a 8.25\,USD/MWh), con un MAE menor en siete barras y diferencias significativas en dos con la versión horaria del test y en una con la diaria. Con entradas crudas la ventaja es de 4.0\% y significativa en siete barras en ambas versiones. Se concentra en las horas solares (4.77 frente a 5.23\,USD/MWh entre las 10 y las 16) y, en menor medida, en la rampa de la tarde (12.43 frente a 13.04 entre las 19 y las 21); en la rampa de la mañana ambos modelos empatan (11.58 frente a 11.63). En RMSE no hay ventaja: ambas versiones lineales tienen un promedio menor que el de S+C-LN, similar al que este obtiene con entradas crudas, y en Puerto Montt LASSO es significativamente mejor según el error cuadrático. En los intervalos tampoco: con LW-ACP robusto, el Winkler promedio de ambas versiones lineales es menor que el de S+C-LN (Tabla \ref{tab:lineal_transversal}).
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \setlength{\tabcolsep}{3.5pt}
+    \begin{tabular}{lrrrrrrrrr}
+        \toprule
+        & \multicolumn{5}{c}{MAE} & \multicolumn{4}{c}{RMSE} \\
+        \cmidrule(lr){2-6} \cmidrule(lr){7-10}
+        Barra & Persist. & LASSO & LAD & S+C-LN & (crudas) & LASSO & LAD & S+C-LN & (crudas) \\
+        \midrule
+        Atacama       & 10.35 & 7.30 & 7.00 & 6.70 & 6.61 & 14.46 & 14.82 & 16.52 & 14.64 \\
+        Cardones      & 10.34 & 7.46 & 7.10 & 6.63 & 6.53 & 14.09 & 14.40 & 15.61 & 14.13 \\
+        Charrúa       & 10.28 & 8.81 & 8.33 & 7.98 & 7.85 & 15.10 & 15.46 & 15.32 & 14.85 \\
+        Crucero       & 10.43 & 7.42 & 7.03 & 6.74 & 6.65 & 14.73 & 14.86 & 16.64 & 14.91 \\
+        Pan de Azúcar & 10.38 & 7.98 & 7.27 & 6.93 & 6.90 & 14.81 & 14.74 & 15.09 & 14.68 \\
+        Puerto Montt  & 14.20 & 14.34 & 13.63 & 13.68 & 13.68 & 24.61 & 25.99 & 25.80 & 25.80 \\
+        Quillota      & 10.40 & 8.86 & 8.36 & 8.26 & 8.11 & 15.29 & 15.49 & 15.90 & 15.30 \\
+        Tarapacá      & 11.06 & 7.65 & 7.30 & 7.11 & 7.03 & 15.47 & 15.66 & 17.77 & 15.98 \\
+        \midrule
+        Promedio      & 10.93 & 8.73 & 8.25 & 8.01 & 7.92 & 16.07 & 16.43 & 17.33 & 16.29 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{Modelo lineal (ARX por hora, estimado con LASSO y con LAD) y S+C-LN a una hora, conjunto de prueba, contra la serie cruda, en USD/MWh. ``(crudas)'': S+C-LN con entradas sin recortar.}
+    \label{tab:lineal}
+\end{table}
+
+\textbf{A 24 horas, el modelo lineal es más preciso.} La Tabla \ref{tab:lineal_24h} repite la comparación en promedio sobre los 24 pasos del horizonte. El MAE de S+C-LN es un 20\% mayor que el de LAD (18.26 frente a 15.20\,USD/MWh), con diferencias significativas en las ocho barras, y LAD supera además a la persistencia de 24 horas en las ocho, con un MAE un 12.8\% menor. Que S+C-LN no supere a esa persistencia (Sección \ref{sec:h24_dayahead}) no se debe, por lo tanto, a que el horizonte sea impredecible con estas variables. La comparación no es simétrica en su diseño: el modelo lineal ajusta una regresión por hora del día y por paso, mientras que el TFT predice los 24 pasos con un solo modelo cuyos hiperparámetros no se reoptimizaron para ese horizonte. Este trabajo no separa cuánto de la diferencia se debe a ello.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lrrrr}
+        \toprule
+        Barra & Persistencia 24 h & LASSO & LAD & S+C-LN \\
+        \midrule
+        Atacama       & 12.35 & 13.00 & 11.00 & 13.54 \\
+        Cardones      & 12.77 & 13.58 & 11.41 & 15.32 \\
+        Charrúa       & 19.14 & 17.91 & 16.44 & 18.41 \\
+        Crucero       & 12.48 & 13.19 & 11.11 & 15.94 \\
+        Pan de Azúcar & 13.16 & 14.53 & 11.81 & 13.64 \\
+        Puerto Montt  & 37.33 & 32.01 & 31.76 & 38.89 \\
+        Quillota      & 19.18 & 17.58 & 16.41 & 17.50 \\
+        Tarapacá      & 13.08 & 13.88 & 11.68 & 12.86 \\
+        \midrule
+        Promedio      & 17.44 & 16.96 & 15.20 & 18.26 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{MAE promedio sobre los 24 pasos del horizonte, conjunto de prueba, contra la serie cruda, en USD/MWh.}
+    \label{tab:lineal_24h}
+\end{table}
+
+En conjunto, el aporte de la posición solar a una hora y el de la escala horaria robusta en los intervalos se mantienen con dos tipos de modelo muy distintos, mientras que la mayor precisión del TFT es acotada y propia del horizonte de una hora. Para este mercado, un modelo lineal bien especificado, que se ajusta en minutos en un computador personal, es una alternativa competitiva.
+
+La Tabla \ref{tab:skill_hora} desagrega el \textit{skill score} respecto a la persistencia por tramo horario.
+
+\begin{table}[htbp]
+    \centering
+    \small
+    \begin{tabular}{lrrrrr}
+        \toprule
+        Barra & 7--8 h & 10--16 h & 19--21 h & Resto & Total \\
+        \midrule
+        Atacama       & 0.284 & 0.404 & 0.414 & 0.331 & 0.352 \\
+        Cardones      & 0.264 & 0.385 & 0.464 & 0.327 & 0.359 \\
+        Charrúa       & 0.246 & 0.033 & 0.419 & 0.205 & 0.224 \\
+        Crucero       & 0.252 & 0.399 & 0.420 & 0.339 & 0.353 \\
+        Pan de Azúcar & 0.278 & 0.338 & 0.431 & 0.298 & 0.333 \\
+        Puerto Montt  & 0.036 & $-$0.014 & 0.135 & 0.031 & 0.036 \\
+        Quillota      & 0.221 & 0.026 & 0.389 & 0.188 & 0.206 \\
+        Tarapacá      & 0.256 & 0.507 & 0.381 & 0.349 & 0.357 \\
+        \midrule
+        Promedio      & 0.230 & 0.260 & 0.381 & 0.258 & 0.277 \\
+        Promedio (crudas) & 0.247 & 0.269 & 0.379 & 0.268 & 0.285 \\
+        \bottomrule
+    \end{tabular}
+    \vspace{0.2cm}
+    \caption{\textit{Skill score} de S+C-LN respecto a la persistencia de un paso por tramo horario, conjunto de prueba, contra la serie cruda, con las entradas del modelo principal. La última fila es el mismo promedio con entradas crudas.}
+    \label{tab:skill_hora}
+\end{table}
+
+En la rampa de la tarde, de 19 a 21 horas, el \textit{skill score} promedio es el más alto del día (0.38) y supera al del total en las ocho barras, incluida Puerto Montt (0.135): aunque sus mayores errores sean retrasos, el modelo anticipa en promedio parte de esa transición, que la persistencia no puede anticipar. En la rampa de la mañana el modelo también supera a la persistencia en las ocho barras, pero con una ventaja algo menor que la del total (0.23 frente a 0.28). En Puerto Montt, fuera de la rampa de la tarde, el \textit{skill score} es prácticamente nulo en todos los tramos ($-0.01$ a 0.04), lo que confirma que en esa barra el modelo casi no se distingue de la persistencia.
+
+El uso de entradas crudas no cambia estas conclusiones: el \textit{skill score} promedio pasa de 0.277 a 0.285 y el Winkler de LW-ACP al 90\%, de 71.9 a 70.6\,USD/MWh (Tabla \ref{tab:piloto_cp}).
 
 \subsection{Comparación con la literatura: Crucero y Puerto Montt 2024}
 \label{sec:crucero_leon}
